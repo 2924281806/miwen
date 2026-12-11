@@ -1,0 +1,325 @@
+// 用户主页（样式对齐设计稿：封面横幅 + 资料区 + tab 导航 + 左主右辅双栏）
+.profilePage {
+  background: #f5f5f5;
+  min-height: 100vh;
+
+  // ===== 顶部信息卡 =====
+  .topCard {
+    background: #fff;
+    box-shadow: 0 1px 3px rgba(18, 18, 18, 0.06);
+    margin: 0 auto;
+    max-width: 1000px;
+    border-radius: 4px;
+  }
+
+  .cover {
+    align-items: flex-start;
+    background: #8c8795;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    height: 170px;
+    border-radius: 4px 4px 0 0;
+    img {
+      height: 100%;
+      width: 100%;
+      object-fit: cover;
+      border-radius: 4px 4px 0 0;
+    }
+  }
+
+  .profileRow {
+    align-items: flex-start;
+    display: flex;
+    padding: 0 24px;
+
+    .avatar {
+      border: 4px solid #fff;
+      border-radius: 8px;
+      box-shadow: 0 1px 3px rgba(18, 18, 18, 0.1);
+      flex-shrink: 0;
+      margin-top: -55px;
+    }
+
+    .identity {
+      margin-left: 20px;
+      min-width: 0;
+      padding-top: 4px;
+      .nicknameContainer {
+        display: flex;
+        align-items: center;
+      }
+      .nickname {
+        color: #121212;
+        font-size: 22px;
+        font-weight: 700;
+        line-height: 30px;
+        margin: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        margin-right: 8px;
+      }
+      .signature {
+        font-size: 13px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        color: #333;
+        font-weight: bold;
+      }
+      .signatureText {
+        color: #8590a6;
+        font-weight: 400;
+      }
+      .detailItem {
+        font-size: 12px;
+        color: #8590a6;
+        .detailLabel {
+          color: #8590a6;
+        }
+      }
+    }
+
+    .followBtn {
+      flex-shrink: 0;
+      font-weight: 500;
+      margin-left: auto;
+      .follow {
+        border-color: #056de8;
+        color: #056de8;
+        &:hover {
+          border-color: #d0d5dc;
+          color: #5f6c7f;
+        }
+      }
+
+      .followed {
+        border-color: #056de8;
+        background: #056de8;
+        color: #fff;
+
+        &:hover {
+          border-color: #d0d5dc;
+          color: #5f6c7f;
+        }
+      }
+      .messageBtn {
+        border-color: #056de8;
+        color: #056de8;
+        flex-shrink: 0;
+        font-weight: 500;
+        margin-left: 8px;
+        margin-top: 20px;
+
+        &:hover {
+          border-color: #d0d5dc;
+          color: #5f6c7f;
+        }
+      }
+    }
+  }
+
+  .tabsRow {
+    align-items: stretch;
+    border-top: 1px solid #f0f0f0;
+    display: flex;
+    height: 52px;
+    margin-top: 16px;
+    padding: 0 24px;
+
+    .tabItem {
+      align-items: center;
+      border-bottom: 3px solid transparent;
+      color: #8590a6;
+      cursor: pointer;
+      display: flex;
+      font-size: 15px;
+      margin-right: 28px;
+      transition: color 0.2s;
+
+      &:hover {
+        color: #121212;
+      }
+
+      &.active {
+        border-bottom-color: #056de8;
+        color: #121212;
+        font-weight: 600;
+      }
+    }
+  }
+
+  // ===== 内容区：左主右辅 =====
+  .contentRow {
+    align-items: flex-start;
+    display: flex;
+    gap: 12px;
+    margin: 0 auto;
+    max-width: 1000px;
+    padding: 16px 0 48px;
+  }
+
+  .mainCol {
+    background: #fff;
+    flex: 1;
+    min-width: 0;
+    padding: 12px;
+    border-radius: 4px;
+    min-height: 390px;
+
+    .emptyState {
+      padding: 56px 0 48px;
+      text-align: center;
+
+      .emptyText {
+        color: #8590a6;
+        font-size: 14px;
+        margin: 0;
+
+        a {
+          color: #056de8;
+
+          &:hover {
+            text-decoration: underline;
+          }
+        }
+      }
+    }
+    .card {
+      margin: 12px;
+      border-bottom: 1px solid #f0f0f0;
+    }
+    .cardTitle {
+      display: block;
+      font-size: 17px;
+      font-weight: 600;
+      color: #121212;
+      line-height: 1.5;
+      margin: 0 0 8px;
+      cursor: pointer;
+      transition: color 0.2s ease;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      a {
+        color: #333;
+        text-decoration: none;
+        &:hover {
+          color: #175199;
+        }
+      }
+    }
+
+    .cardBody {
+      font-size: 14px;
+      color: #2c2c2c;
+      line-height: 1.7;
+    }
+  }
+
+  .sideCol {
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    gap: 12px;
+    width: 296px;
+
+    // 创作中心
+    .creatorCard {
+      background: #fff;
+      box-shadow: 0 1px 3px rgba(18, 18, 18, 0.06);
+      padding: 16px 20px;
+      border-radius: 4px;
+
+      .creatorHead {
+        align-items: center;
+        display: flex;
+        gap: 8px;
+
+        .creatorIcon {
+          align-items: center;
+          background: #e8f1ff;
+          border-radius: 6px;
+          color: #056de8;
+          display: inline-flex;
+          font-size: 16px;
+          height: 28px;
+          justify-content: center;
+          width: 28px;
+        }
+
+        .creatorTitle {
+          color: #056de8;
+          font-size: 15px;
+          font-weight: 600;
+        }
+      }
+
+      .creatorBanner {
+        align-items: center;
+        background: #f0f6ff;
+        border-radius: 8px;
+        display: flex;
+        justify-content: space-between;
+        margin: 12px 0;
+        padding: 12px 14px;
+
+        .bannerTitle {
+          color: #121212;
+          font-size: 14px;
+          font-weight: 600;
+          margin: 0 0 4px;
+        }
+
+        .bannerSub {
+          color: #8590a6;
+          font-size: 12px;
+          margin: 0;
+        }
+      }
+
+      .startBtn {
+        border-color: #056de8;
+        color: #056de8;
+        font-weight: 500;
+
+        &:hover {
+          border-color: #056de8;
+          color: #056de8;
+        }
+      }
+    }
+
+    // 关注了 / 关注者
+    .statsCard {
+      background: #fff;
+      box-shadow: 0 1px 3px rgba(18, 18, 18, 0.06);
+      display: flex;
+      padding: 16px 0;
+      border-radius: 4px;
+
+      .statsItem {
+        flex: 1;
+        text-align: center;
+
+        & + .statsItem {
+          border-left: 1px solid #f0f0f0;
+        }
+
+        .statsLabel {
+          color: #8590a6;
+          display: block;
+          font-size: 13px;
+          margin-bottom: 4px;
+        }
+
+        .statsValue {
+          color: #121212;
+          font-size: 20px;
+          font-weight: 700;
+        }
+      }
+    }
+  }
+}

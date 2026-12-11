@@ -1,0 +1,39 @@
+:root {
+  --background: #f8f8f8;
+  --foreground: #171717;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0a0a0a;
+    --foreground: #ededed;
+  }
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.container {
+  max-width: 1032px;
+  margin: 0 auto;
+  padding: 0 16px;
+  box-sizing: border-box;
+  a {
+    text-decoration: none;
+  }
+}
+
+.tox .tox-statusbar {
+  display: none !important;
+}
+
+.tox .tox-edit-area::before {
+  border: none !important;
+}
+
+.avatar-hover:hover {
+  opacity: 1 !important;
+}
