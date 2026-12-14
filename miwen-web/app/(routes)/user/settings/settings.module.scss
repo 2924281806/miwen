@@ -19,6 +19,9 @@
       .siderActive {
         background: transparent;
         color: #333;
+        &:hover {
+          color: #103792;
+        }
       }
       .siderHover {
         background: #e8f3ff;

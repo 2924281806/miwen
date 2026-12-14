@@ -233,7 +233,6 @@ const ProfilePage = () => {
               <Button type="primary" htmlType="submit" loading={loading}>
                 保存修改
               </Button>
-              <Button>取消</Button>
             </Space>
           </Form.Item>
         </Form>
@@ -305,7 +304,6 @@ const ProfilePage = () => {
               <Button type="primary" htmlType="submit" loading={loading}>
                 保存修改
               </Button>
-              <Button>取消</Button>
             </Space>
           </Form.Item>
         </Form>
