@@ -14,6 +14,9 @@
       font-weight: bold;
       margin-bottom: 20px;
     }
+    .circle-form {
+      max-width: 100%;
+    }
   }
   .category-group {
     .category-group-item {
@@ -21,6 +24,20 @@
       border-radius: 20px !important;
       width: 100px;
       text-align: center;
+      .category-group-item-text {
+        display: inline-block;
+        max-width: 100%;
+        line-height: 30px;
+      }
+    }
+    :global(.ant-radio-button-wrapper-checked) {
+      background: #1677ff !important;
+      color: #fff !important;
+      border-color: #1677ff !important;
+
+      .category-group-item-label {
+        color: #fff !important;
+      }
     }
   }
 }

@@ -16,11 +16,9 @@ JoinType = Literal["public", "private"]
 
 
 def _check_name(v: str) -> str:
-    """校验圈子名称：非空、不含特殊字符、长度 1-200。"""
+    """校验圈子名称：非空、长度 1-200。"""
     if not v:
         raise ValueError("圈子名称不能为空")
-    if any(char in v for char in "!@#$%^&*()_+{}|\":;<>,.?/"):
-        raise ValueError("圈子名称不能包含特殊字符")
     if len(v) not in range(1, 201):
         raise ValueError("圈子名称长度必须在 1-200 字之间")
     return v

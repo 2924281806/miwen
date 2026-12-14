@@ -73,3 +73,10 @@ export interface UserInfoParams {
   page: number;
   pageSize: number;
 }
+
+export interface UserPublicOut extends UserInfo {
+  /** 关注者总数 */
+  followers?: number;
+  /** 关注了别人的人数 */
+  following?: number;
+}

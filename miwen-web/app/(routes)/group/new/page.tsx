@@ -104,7 +104,7 @@ export default function NewCircle() {
       }
       const res = fid ? await updateForum(values) : await createForum(values);
       if (res.code === 200) {
-        message.success(fid ? "更新圈子成功" : "新建圈子成功");
+        message.success(fid ? "编辑圈子成功" : "新建圈子成功");
         form.resetFields();
         setImgList([]);
         setValue("");
@@ -134,7 +134,7 @@ export default function NewCircle() {
           form={form}
           name="control-hooks"
           onFinish={onFinish}
-          style={{ maxWidth: "100%" }}
+          className={styles["circle-form"]}
           labelCol={{ flex: "80px" }}
           labelAlign="end"
         >
@@ -188,18 +188,9 @@ export default function NewCircle() {
                         placement: "bottom",
                       },
                     }}
-                    style={{
-                      display: "inline-block",
-                      maxWidth: "100%",
-                      lineHeight: "30px",
-                    }}
+                    className={styles["category-group-item-text"]}
                   >
-                    <span
-                      style={{
-                        color:
-                          categoryValue === item.value ? "#fff" : undefined,
-                      }}
-                    >
+                    <span className={styles["category-group-item-label"]}>
                       {item.label}
                     </span>
                   </Text>
@@ -213,7 +204,7 @@ export default function NewCircle() {
           <Form.Item>
             <Space>
               <Button type="primary" htmlType="submit">
-                {fid ? "更新圈子" : "新建圈子"}
+                {fid ? "编辑圈子" : "新建圈子"}
               </Button>
             </Space>
           </Form.Item>

@@ -135,6 +135,7 @@ class UserPublicOut(BaseModel):
     is_follow: int = Field(0, description="当前登录用户是否关注该用户：0未关注，1已关注")
     followers: int = Field(0, description="关注了我人数")
     following: int = Field(0, description="我关注了人数")
+    followers_count: int
 
 
 

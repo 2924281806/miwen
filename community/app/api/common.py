@@ -231,3 +231,17 @@ def search_forums(
         pageSize=pageSize,
     )
     return ApiResponse.ok(data, msg="查询成功")
+
+@common_router.get(
+    "/expertList",
+    response_model=ApiResponse[List[UserPublicOut]],
+    summary="获取专家用户列表",
+    description="当前登录用户获取专家用户列表。",
+)
+def get_expert_list(
+    db: Session = Depends(get_db),
+) -> ApiResponse[List[UserPublicOut]]:
+    """获取专家用户列表。"""
+    experts = crud_user.get_expert_users(db)
+    data = [UserPublicOut.model_validate(user) for user in experts]
+    return ApiResponse.ok(data, msg="专家用户列表获取成功")

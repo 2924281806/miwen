@@ -233,3 +233,24 @@ def update_password(db: Session, uid: str, new_password: str) -> User:
     db.commit()
     db.refresh(user)
     return user
+
+def get_expert_users(db: Session) -> List[User]:
+    """查询专家用户列表（不分页）。"""
+    all_users = get_all_users(db)
+    for user in all_users:
+        update_followers_count(db, user)
+    stmt = select(User).order_by(User.followers_count.desc()).limit(5)
+    return list(db.execute(stmt).scalars().all())
+
+def update_followers_count(db: Session, user: User) -> User:
+    """更新用户关注的总数。"""
+    print('******user',type(user.uid), user.uid)
+    user.followers_count=count_followers_by_uid(db, user.uid)
+    db.commit()
+    db.refresh(user)
+    return user
+
+def get_all_users(db: Session) -> List[User]:
+    """查询所有用户（不分页）。"""
+    stmt = select(User).where(User.deleted_at.is_(None))
+    return list(db.execute(stmt).scalars().all())

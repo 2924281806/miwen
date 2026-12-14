@@ -57,5 +57,8 @@ class User(Base):
     is_admin: Mapped[int] = mapped_column(
         TINYINT, nullable=False, default=0, server_default=text("0"), comment="是否管理员：0否，1是"
     )
+    followers_count: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=0, server_default=text("0"), comment="关注用户数"
+    )
     def __repr__(self) -> str:  # pragma: no cover
         return f"<User id={self.id} uid={self.uid!r} username={self.username!r}>"

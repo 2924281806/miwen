@@ -32,6 +32,7 @@ import type {
   UpdateProfileDto,
   UserInfo,
   UserInfoParams,
+  UserPublicOut,
 } from "@/app/types/user";
 import { request } from "./request";
 
@@ -371,5 +372,13 @@ export const updatePassword = async (params: {
   confirm_password: string;
 }) => {
   const res = await request.post<ApiResult>(`/api/user/updatePassword`, params);
+  return res.data;
+};
+
+// 查询专家用户列表（游客可访问）
+export const getExpertList = async () => {
+  const res = await request.get<ApiResult<UserPublicOut[]>>(
+    "/api/common/expertList",
+  );
   return res.data;
 };

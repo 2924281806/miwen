@@ -363,6 +363,7 @@
           align-items: center;
           color: #191b1f;
           display: flex;
+          gap: 4px;
           font-size: 14px;
           font-weight: 600;
           .anticon {
@@ -373,6 +374,13 @@
 
         .panel-body {
           margin-top: 10px;
+          .panel-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            cursor: pointer;
+          }
 
           .panel-empty {
             background: #f8f9fa;

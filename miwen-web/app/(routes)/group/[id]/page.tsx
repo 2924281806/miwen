@@ -1,6 +1,7 @@
 // 圈子详情页
 "use client";
 import {
+  getExpertList,
   getForumDetail,
   getPostList,
   joinForum,
@@ -10,6 +11,7 @@ import {
 import { useUserStore } from "@/app/store/userStore";
 import type { ForumListDto } from "@/app/types/forum";
 import type { CreatePostDto } from "@/app/types/topic";
+import type { UserPublicOut } from "@/app/types/user";
 import { useRouterPush } from "@/app/utils/routes";
 import { timeAgo } from "@/app/utils/time";
 import {
@@ -17,6 +19,7 @@ import {
   FileTextOutlined,
   LikeOutlined,
   PlusOutlined,
+  ProductOutlined,
   SignalFilled,
   StarOutlined,
   TrophyOutlined,
@@ -47,6 +50,7 @@ export default function CircleDetail() {
   const [loading, setLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [reason, setReason] = useState("");
+  const [expertList, setExpertList] = useState<UserPublicOut[]>([]);
   const userInfo = useUserStore((state) => state.userInfo);
 
   useEffect(() => {
@@ -93,8 +97,15 @@ export default function CircleDetail() {
       }
     };
     init();
+    getExpert();
   }, [forumId]);
 
+  const getExpert = async () => {
+    const res = await getExpertList();
+    if (res?.code === 200) {
+      setExpertList(res.data || []);
+    }
+  };
   // tab 过滤：全部 / 热门（按点赞数降序）/ 精华
   const visibleTopics = topicList
     .filter((t) => (activeTab === "essence" ? t.is_essence === 1 : true))
@@ -198,6 +209,10 @@ export default function CircleDetail() {
                 <p className={styles["desc-owner"]}>
                   圈主：
                   <UserOutlined /> {ownerName || "未知"}
+                </p>
+                <p className={styles["desc-owner"]}>
+                  分类：
+                  <ProductOutlined /> {forum?.category_name || "未知"}
                 </p>
               </div>
 
@@ -321,7 +336,27 @@ export default function CircleDetail() {
               <TrophyOutlined /> 专家排行
             </div>
             <div className={styles["panel-body"]}>
-              <p className={styles["panel-empty"]}>暂无上榜专家</p>
+              {expertList.length > 0 ? (
+                expertList.map((item) => (
+                  <div
+                    key={item.uid}
+                    className={styles["panel-item"]}
+                    onClick={() => routePush(`/user/${item.uid}`)}
+                  >
+                    <Avatar
+                      src={item.avatar || undefined}
+                      size={38}
+                      icon={<UserOutlined />}
+                      alt={item.nickname || ""}
+                    />
+                    <p className={styles["panel-name"]}>
+                      {item.nickname || ""}
+                    </p>
+                  </div>
+                ))
+              ) : (
+                <p className={styles["panel-empty"]}>暂无上榜专家</p>
+              )}
             </div>
           </div>
         </div>
