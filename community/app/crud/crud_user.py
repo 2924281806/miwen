@@ -212,17 +212,27 @@ def count_keyword_users(db: Session, keyword: str) -> int:
 
 def count_followers_by_uid(db: Session, uid: str) -> int:
     """统计用户关注者总数（不分页）。"""
-    stmt = select(func.count(UserFollow.follower_uid)).where(
+    users = select(UserFollow).where(
         UserFollow.following_uid == uid,
     )
-    return db.execute(stmt).scalar_one()
+    followers_count = 0
+    for record in db.execute(users).scalars().all():
+        user = get_user_by_uid(db, record.follower_uid)
+        if user is not None:
+            followers_count += 1
+    return followers_count
 
 def count_following_by_uid(db: Session, uid: str) -> int:
     """统计用户关注的总数（不分页）。"""
-    stmt = select(func.count(UserFollow.following_uid)).where(
+    users = select(UserFollow).where(
         UserFollow.follower_uid == uid,
     )
-    return db.execute(stmt).scalar_one()
+    following_count = 0
+    for record in db.execute(users).scalars().all():
+        user = get_user_by_uid(db, record.following_uid)
+        if user is not None:
+            following_count += 1
+    return following_count
 
 def update_password(db: Session, uid: str, new_password: str) -> User:
     """更新用户密码。"""
@@ -244,7 +254,6 @@ def get_expert_users(db: Session) -> List[User]:
 
 def update_followers_count(db: Session, user: User) -> User:
     """更新用户关注的总数。"""
-    print('******user',type(user.uid), user.uid)
     user.followers_count=count_followers_by_uid(db, user.uid)
     db.commit()
     db.refresh(user)

@@ -3,6 +3,8 @@
 import { PlainText, SafeHtml } from "@/app/components/Dompurify";
 import {
   followUser,
+  getFollowersList,
+  getFollowingList,
   getJoinForumList,
   getPostList,
   listCommentsByUid,
@@ -20,7 +22,15 @@ import {
   PlusOutlined,
   UserOutlined,
 } from "@ant-design/icons";
-import { Avatar, Button, message, Pagination, Typography } from "antd";
+import {
+  Avatar,
+  Button,
+  Empty,
+  message,
+  Modal,
+  Pagination,
+  Typography,
+} from "antd";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -64,6 +74,12 @@ const TAB_ERROR_MSG: Record<TabKey, string> = {
   favorite: "获取用户收藏帖子失败",
 };
 
+const FOLLOW_STATUS: Record<number, string> = {
+  0: "关注",
+  1: "已关注",
+  2: "互相关注",
+};
+
 export default function UserProfile() {
   const { uid } = useParams();
   const [userInfo, setUserInfo] = useState<UserInfo | null>(null);
@@ -73,6 +89,9 @@ export default function UserProfile() {
     useState<Record<TabKey, TabState>>(createInitialTabs);
   // 展开全文状态
   const [expandMap, setExpandMap] = useState<Record<number, boolean>>({});
+  // 关注弹窗状态
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [followersList, setFollowersList] = useState<UserInfo[]>([]);
 
   const currentUserInfo = useUserStore((state) => state.userInfo);
   const routePush = useRouterPush();
@@ -271,6 +290,110 @@ export default function UserProfile() {
     routePush(`/chat?uid=${userInfo?.uid}`);
   };
 
+  const handleUnfollowUser = async (uid: number) => {
+    const res = await unfollowUser(uid);
+    if (res?.code === 200) {
+      setFollowing(false);
+      message.success("已取消关注");
+      setFollowersList((prev) =>
+        prev.map((item) =>
+          parseInt(item.uid) === uid ? { ...item, is_follow: 0 } : item,
+        ),
+      );
+    } else {
+      message.error(res?.msg || "取消关注失败");
+    }
+  };
+
+  const handleFollowUser = async (uid: number) => {
+    const res = await followUser(uid);
+    if (res?.code === 200) {
+      setFollowing(true);
+      const is_follow = Number(res.data);
+      message.success("关注成功");
+      setFollowersList((prev) =>
+        prev.map((item) =>
+          parseInt(item.uid) === uid ? { ...item, is_follow } : item,
+        ),
+      );
+    } else {
+      message.error(res?.msg || "关注失败");
+    }
+  };
+
+  const followingList = async (type: string) => {
+    if (!userInfo?.uid) return;
+    const res = await (
+      type === "following" ? getFollowingList : getFollowersList
+    )(Number(userInfo.uid));
+    if (res?.code === 200) {
+      setIsModalOpen(true);
+      setFollowersList(res.data);
+    } else {
+      message.error(res?.msg || "获取关注列表失败");
+    }
+  };
+
+  const followDialog = () => {
+    return (
+      <Modal
+        title="用户列表"
+        closable={{ "aria-label": "Custom Close Button" }}
+        open={isModalOpen}
+        onCancel={() => setIsModalOpen(false)}
+        footer={null}
+      >
+        <div className={styles.hotList}>
+          {followersList.length === 0 ? (
+            <Empty
+              image={Empty.PRESENTED_IMAGE_SIMPLE}
+              description="暂无数据"
+            />
+          ) : (
+            followersList.map((item, index) => (
+              <div key={index} className={styles.hotItem}>
+                <Avatar
+                  className={styles.avatar}
+                  icon={<UserOutlined />}
+                  size={48}
+                  src={userInfo?.avatar || undefined}
+                  alt={userInfo?.nickname || ""}
+                />
+                <div className={styles.itemBody}>
+                  <div
+                    className={styles.itemTitle}
+                    onClick={() => routePush(`/user/${item.uid}`)}
+                  >
+                    {item.username}
+                  </div>
+                </div>
+                {String(item.uid) === userInfo?.uid ? null : (
+                  <div>
+                    <Button
+                      color="primary"
+                      variant="outlined"
+                      icon={item?.is_follow ? "" : <PlusOutlined />}
+                      className={item?.is_follow ? styles.followed : ""}
+                      onClick={() => {
+                        if (item?.is_follow) {
+                          handleUnfollowUser(parseInt(item.uid));
+                        } else {
+                          handleFollowUser(parseInt(item.uid));
+                        }
+                      }}
+                    >
+                      {FOLLOW_STATUS[item?.is_follow || 0]}
+                    </Button>
+                  </div>
+                )}
+              </div>
+            ))
+          )}
+        </div>
+      </Modal>
+    );
+  };
+
   return (
     <div className={styles.profilePage}>
       <div className={styles.topCard}>
@@ -298,12 +421,14 @@ export default function UserProfile() {
                 </div>
               )}
             </div>
-            <div className={styles.signature}>
-              个人简介：
-              <span className={styles.signatureText}>
-                {userInfo?.signature || ""}
-              </span>
-            </div>
+            {userInfo?.signature && (
+              <div className={styles.signature}>
+                个人简介：
+                <span className={styles.signatureText}>
+                  {userInfo?.signature || ""}
+                </span>
+              </div>
+            )}
           </div>
           <div className={styles.followBtn}>
             {userInfo?.uid === currentUserInfo?.uid ? (
@@ -395,20 +520,27 @@ export default function UserProfile() {
           {/* 关注了 / 关注者 */}
           <div className={styles.statsCard}>
             <div className={styles.statsItem}>
-              <span className={styles.statsLabel}>关注了</span>
-              <strong className={styles.statsValue}>
+              <span className={styles.statsLabel}>关注人数</span>
+              <strong
+                className={styles.statsValue}
+                onClick={() => followingList("following")}
+              >
                 {userInfo?.following || 0}
               </strong>
             </div>
             <div className={styles.statsItem}>
-              <span className={styles.statsLabel}>关注者</span>
-              <strong className={styles.statsValue}>
+              <span className={styles.statsLabel}>粉丝</span>
+              <strong
+                className={styles.statsValue}
+                onClick={() => followingList("followers")}
+              >
                 {userInfo?.followers || 0}
               </strong>
             </div>
           </div>
         </div>
       </div>
+      {followDialog()}
     </div>
   );
 }

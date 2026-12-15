@@ -382,3 +382,19 @@ export const getExpertList = async () => {
   );
   return res.data;
 };
+
+// 查询用户粉丝列表
+export const getFollowersList = async (uid: number) => {
+  const res = await request.get<ApiResult<UserPublicOut[]>>(
+    `/api/user/followers/${uid}`,
+  );
+  return res.data;
+};
+
+// 查询用户关注列表
+export const getFollowingList = async (uid: number) => {
+  const res = await request.get<ApiResult<UserPublicOut[]>>(
+    `/api/user/following/${uid}`,
+  );
+  return res.data;
+};

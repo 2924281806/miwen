@@ -7,6 +7,7 @@
 import logging
 import secrets
 from typing import Optional
+from typing import List
 
 from fastapi import APIRouter, Depends, Path
 from fastapi.security import HTTPAuthorizationCredentials
@@ -228,7 +229,7 @@ def read_user(
 
 @user_router.post(
     "/follow/{uid}",
-    response_model=ApiResponse[None],
+    response_model=ApiResponse[int],
     summary="关注用户",
     description="当前登录用户关注指定用户，重复关注返回错误。",
 )
@@ -236,19 +237,23 @@ def follow_user(
     uid: int = Path(..., ge=1, description="用户ID"),
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
-) -> ApiResponse[None]:
+) -> ApiResponse[int]:
     """关注其他用户。"""
     if int(uid) == int(current_user.uid):
         raise BadRequestException("不能关注自己")
     target = crud_user.get_user_by_id(db, uid=uid)
     if target is None:
         raise NotFoundException("用户不存在")
-    if crud_user.is_following(db, follower_uid=current_user.uid, following_uid=target.uid):
-        raise BadRequestException("已关注该用户")
-
     crud_user.follow_user(db, follower_uid=current_user.uid, following_uid=target.uid)
+    data = 0
+    if crud_user.is_following(db, following_uid=current_user.uid, follower_uid=target.uid) and crud_user.is_following(db, follower_uid=current_user.uid, following_uid=target.uid):
+        data= 2
+    elif crud_user.is_following(db, follower_uid=current_user.uid, following_uid=target.uid):
+        data = 1
+    else:
+        data = 0
     logger.info("用户关注 | follower_id=%s following_id=%s", current_user.uid, uid)
-    return ApiResponse.ok(None, msg="关注成功")
+    return ApiResponse.ok(data, msg="关注成功")
 
 
 @user_router.post(
@@ -296,3 +301,55 @@ def update_password(
         raise BadRequestException("新密码与确认密码不一致")
     crud_user.update_password(db, current_user.uid, get_password_hash(payload.new_password))
     return ApiResponse.ok(None, msg="密码更新成功")
+
+@user_router.get(
+    "/followers/{uid}",
+    response_model=ApiResponse[List[UserPublicOut]],
+    summary="查看粉丝列表",
+    description="当前登录用户查看指定用户的粉丝列表。",
+)
+def read_followers(
+    uid: int = Path(..., ge=1, description="用户ID"),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> ApiResponse[List[UserPublicOut]]:
+    """查看指定用户的粉丝列表。"""
+    followers = crud_user.get_followers_by_uid(db, uid)
+    data = []
+    for follower in followers:
+        user = crud_user.get_user_by_uid(db, uid=follower.follower_uid)
+        if user is not None:
+            if current_user is not None and crud_user.is_following(db, following_uid=current_user.uid, follower_uid=user.uid) and crud_user.is_following(db, follower_uid=current_user.uid, following_uid=user.uid):
+                user.is_follow = 2
+            elif current_user is not None and crud_user.is_following(db, follower_uid=current_user.uid, following_uid=user.uid):
+                user.is_follow = 1
+            else:
+                user.is_follow = 0
+            data.append(UserPublicOut.model_validate(user))
+    return ApiResponse.ok(data)
+    
+@user_router.get(
+    "/following/{uid}",
+    response_model=ApiResponse[List[UserPublicOut]],
+    summary="查看用户关注列表",
+    description="当前登录用户查看指定用户的关注列表。",
+)
+def read_following(
+    uid: int = Path(..., ge=1, description="用户ID"),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> ApiResponse[List[UserPublicOut]]:
+    """查看指定用户的关注列表。"""
+    following = crud_user.get_following_by_uid(db, uid)
+    data = []
+    for follow in following:
+        user = crud_user.get_user_by_uid(db, uid=follow.following_uid)
+        if user is not None:
+            if current_user is not None and crud_user.is_following(db, follower_uid=current_user.uid, following_uid=user.uid) and crud_user.is_following(db, following_uid=current_user.uid, follower_uid=user.uid):
+                user.is_follow = 2
+            elif current_user is not None and crud_user.is_following(db, follower_uid=current_user.uid, following_uid=user.uid):
+                user.is_follow = 1 
+            else:
+                user.is_follow = 0
+            data.append(UserPublicOut.model_validate(user))
+    return ApiResponse.ok(data)

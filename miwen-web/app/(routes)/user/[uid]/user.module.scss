@@ -80,44 +80,6 @@
         }
       }
     }
-
-    .followBtn {
-      flex-shrink: 0;
-      font-weight: 500;
-      margin-left: auto;
-      .follow {
-        border-color: #056de8;
-        color: #056de8;
-        &:hover {
-          border-color: #d0d5dc;
-          color: #5f6c7f;
-        }
-      }
-
-      .followed {
-        border-color: #056de8;
-        background: #056de8;
-        color: #fff;
-
-        &:hover {
-          border-color: #d0d5dc;
-          color: #5f6c7f;
-        }
-      }
-      .messageBtn {
-        border-color: #056de8;
-        color: #056de8;
-        flex-shrink: 0;
-        font-weight: 500;
-        margin-left: 8px;
-        margin-top: 20px;
-
-        &:hover {
-          border-color: #d0d5dc;
-          color: #5f6c7f;
-        }
-      }
-    }
   }
 
   .tabsRow {
@@ -318,8 +280,60 @@
           color: #121212;
           font-size: 20px;
           font-weight: 700;
+          cursor: pointer;
         }
       }
     }
+  }
+}
+.hotItem {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 0;
+  border-bottom: 1px solid #f0f0f0;
+  .itemBody {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+.followBtn {
+  flex-shrink: 0;
+  font-weight: 500;
+  margin-left: auto;
+  .follow {
+    border-color: #056de8;
+    color: #056de8;
+    &:hover {
+      border-color: #d0d5dc;
+      color: #5f6c7f;
+    }
+  }
+
+  .messageBtn {
+    border-color: #056de8;
+    color: #056de8;
+    flex-shrink: 0;
+    font-weight: 500;
+    margin-left: 8px;
+    margin-top: 20px;
+
+    &:hover {
+      border-color: #d0d5dc;
+      color: #5f6c7f;
+    }
+  }
+}
+
+.followed {
+  border-color: #056de8 !important;
+  background: #056de8 !important;
+  color: #fff !important;
+  width: 82px !important;
+
+  &:hover {
+    border-color: #d0d5dc !important;
+    color: #5f6c7f !important;
   }
 }
