@@ -25,6 +25,12 @@
     .current {
       color: #191b1f;
     }
+    .breadcrumb-item {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 85%;
+    }
   }
   .content {
     justify-content: center;

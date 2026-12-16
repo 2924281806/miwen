@@ -224,7 +224,12 @@ export default function TopicDetail() {
           <div className={styles["breadcrumb"]}>
             <Link href="/group">圈子</Link>
             {forumName && (
-              <Link href={`/group/${topicDetail?.forum_id}`}>{forumName}</Link>
+              <Link
+                className={styles["breadcrumb-item"]}
+                href={`/group/${topicDetail?.forum_id}`}
+              >
+                {forumName}
+              </Link>
             )}
             <span className={styles["current"]}>帖子详情</span>
           </div>
@@ -361,23 +366,25 @@ export default function TopicDetail() {
                 <div className={styles["stat-label"]}>粉丝</div>
               </div>
             </div>
-            <div className={styles["author-actions"]}>
-              <Button
-                type="primary"
-                className={styles["follow-btn"]}
-                icon={<PlusOutlined />}
-                onClick={() => toggleFollow(parseInt(author?.uid || ""))}
-              >
-                {following ? "已关注" : "关注作者"}
-              </Button>
-              <Button
-                className={styles["msg-btn"]}
-                icon={<MailOutlined />}
-                onClick={() => routePush(`/chat?uid=${author?.uid}`)}
-              >
-                发私信
-              </Button>
-            </div>
+            {currentUser?.uid !== author?.uid && (
+              <div className={styles["author-actions"]}>
+                <Button
+                  type="primary"
+                  className={styles["follow-btn"]}
+                  icon={<PlusOutlined />}
+                  onClick={() => toggleFollow(parseInt(author?.uid || ""))}
+                >
+                  {following ? "已关注" : "关注作者"}
+                </Button>
+                <Button
+                  className={styles["msg-btn"]}
+                  icon={<MailOutlined />}
+                  onClick={() => routePush(`/chat?uid=${author?.uid}`)}
+                >
+                  发私信
+                </Button>
+              </div>
+            )}
           </div>
         </div>
       </div>
