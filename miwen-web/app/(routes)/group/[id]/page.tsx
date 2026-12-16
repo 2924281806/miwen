@@ -21,7 +21,6 @@ import {
   PlusOutlined,
   ProductOutlined,
   SignalFilled,
-  StarOutlined,
   TrophyOutlined,
   UsergroupAddOutlined,
   UserOutlined,
@@ -186,9 +185,6 @@ export default function CircleDetail() {
               </span>
               <span className={styles["info-stat"]}>
                 <FileTextOutlined /> {forum?.topic_counts ?? "-"} 帖子
-              </span>
-              <span className={styles["info-stat"]}>
-                <StarOutlined /> {forum?.favorites ?? 0} 收藏
               </span>
               <span className={styles["info-stat"]}>
                 <UsergroupAddOutlined /> {forum?.user_counts ?? "-"} 人

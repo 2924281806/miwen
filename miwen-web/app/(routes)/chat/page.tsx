@@ -122,10 +122,9 @@ export default function MessagePage() {
       if (res?.code === 200) {
         const lists = res.data ?? [];
         setConversations(lists);
+        if (!targetUid) return;
         // URL uid 自动选中只在首次（每个 uid 一次）生效；ref 的写入放在 updater 外，
         // 避免 React 严格模式下 updater 被调用两次导致选中态被覆盖
-        console.log(targetUid);
-        console.log(appliedUidRef.current);
         const shouldApplyUid =
           Boolean(targetUid) && appliedUidRef.current !== targetUid;
         const matched = shouldApplyUid

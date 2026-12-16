@@ -45,20 +45,6 @@ export default function SiderRight() {
       </div>
       {/* 大家都在搜卡片 */}
       <SearchHot />
-
-      {/* 作者平台推广卡片 */}
-      <div className={styles.promoCard}>
-        <div className={styles.promoHead}>
-          <span className={styles.badge}>¥</span>
-          <span className={styles.promoTitle}>觅文作者平台</span>
-        </div>
-        <p className={styles.promoDesc}>
-          写好故事，赚高收益！签约作者保底分成，新手扶持流量包，即刻开启你的创作之旅。
-        </p>
-        <button type="button" className={styles.promoBtn}>
-          加入我们
-        </button>
-      </div>
     </div>
   );
 }
