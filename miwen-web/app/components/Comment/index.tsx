@@ -19,7 +19,14 @@ import { useRouterPush } from "@/app/utils/routes";
 import { timeAgo } from "@/app/utils/time";
 import { LikeFilled, LikeOutlined, UserOutlined } from "@ant-design/icons";
 import { Avatar, Button, Empty, Spin, message } from "antd";
-import { useCallback, useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import styles from "./index.module.scss";
 
 interface CommentProps {
@@ -71,6 +78,28 @@ export default function Comment({ topicId, refreshKey }: CommentProps) {
   const [comments, setComments] = useState<CommentItem[]>([]);
   const [loading, setLoading] = useState(false);
   const routePush = useRouterPush();
+  const commentMapRef = useRef<Map<number, HTMLDivElement>>(new Map());
+  const searchParams = useSearchParams();
+  const commentId = Number(searchParams.get("commentId"));
+
+  useLayoutEffect(() => {
+    if (!commentId) return;
+    const el = commentMapRef.current.get(commentId);
+    if (el) {
+      el.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+      return;
+    }
+    const fallbackEl = document.getElementById(`comment-${commentId}`);
+    if (fallbackEl) {
+      fallbackEl.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    }
+  }, [commentId, comments]);
 
   const fetchComments = useCallback(async () => {
     if (!topicId) return;
@@ -292,7 +321,16 @@ export default function Comment({ topicId, refreshKey }: CommentProps) {
 
   /** 单条评论 */
   const renderComment = (item: CommentItem) => (
-    <div className={styles.item} key={item.comment_id}>
+    <div
+      className={styles.item}
+      id={`comment-${item.comment_id}`}
+      key={item.comment_id}
+      ref={(el) => {
+        if (el) {
+          commentMapRef.current.set(item.comment_id, el);
+        }
+      }}
+    >
       <Avatar
         className={styles.avatar}
         icon={<UserOutlined />}

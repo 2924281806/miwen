@@ -155,8 +155,6 @@ export default function UserProfile() {
   );
 
   useEffect(() => {
-    // TAB_META.forEach((tab) => loadTab(tab.key, 1));
-
     const state = tabsRef.current[activeTab];
     if (state.list.length === 0 && state.count === 0) {
       loadTab(activeTab, state.page);
@@ -266,7 +264,7 @@ export default function UserProfile() {
       const answer = item;
       return renderContent(
         answer.comment_id,
-        `/topics/${answer.topic_id}`,
+        `/topics/${answer.topic_id}?commentId=${answer.comment_id}`,
         answer.topicTitle || "回复",
         answer.content,
       );

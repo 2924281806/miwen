@@ -14,6 +14,7 @@ import { CreatePostDto, HotTopicsImageOut } from "@/app/types/topic";
 import { CaretUpFilled } from "@ant-design/icons";
 import { Carousel, message, Typography } from "antd";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import styles from "./page.module.scss";
 
@@ -28,6 +29,7 @@ const contentStyle: React.CSSProperties = {
 
 // 首页
 export default function Home() {
+  const router = useRouter();
   // 展开全文状态
   const [expandMap, setExpandMap] = useState<Record<number, boolean>>({});
   const [postList, setPostList] = useState<CreatePostDto[]>([]);
@@ -210,6 +212,11 @@ export default function Home() {
     setExpandMap((prev) => ({ ...prev, [id]: !prev[id] }));
   };
 
+  // 点击评论跳转到评论位置
+  const handleComment = (id: number) => {
+    router.push(`/topics/${id}?type=comment`);
+  };
+
   return (
     <div className="container">
       <div className={styles["content-home"]}>
@@ -267,7 +274,11 @@ export default function Home() {
                       {voted ? "已赞同" : "赞同"} {item.votes}
                     </button>
                   </div>
-                  <button type="button" className={styles.actionItem}>
+                  <button
+                    type="button"
+                    className={styles.actionItem}
+                    onClick={() => handleComment(item.topic_id)}
+                  >
                     <svg
                       viewBox="0 0 24 24"
                       width="15"
@@ -280,7 +291,7 @@ export default function Home() {
                     >
                       <path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z" />
                     </svg>
-                    {item.comments > 0 ? `${item.comments} 条评论` : "添加评论"}
+                    添加评论
                   </button>
                   <button
                     type="button"

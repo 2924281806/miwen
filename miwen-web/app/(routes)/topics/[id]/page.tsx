@@ -31,14 +31,17 @@ import {
 } from "@ant-design/icons";
 import { Avatar, Button, Empty, message } from "antd";
 import Link from "next/link";
-import { useParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useParams, useSearchParams } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 import styles from "./detail.module.scss";
 
 export default function TopicDetail() {
   const routePush = useRouterPush();
   const params = useParams();
   const tid = Number(params.id);
+  const searchParams = useSearchParams();
+  const type = searchParams.get("type");
+  const isComment = type === "comment";
   const [topicDetail, setTopicDetail] = useState<CreatePostDto | null>(null);
   const [forumName, setForumName] = useState<string>("");
   const [comment, setComment] = useState("");
@@ -47,6 +50,17 @@ export default function TopicDetail() {
   /** 评论列表刷新标记：发表评论后自增，触发 Comment 组件重新拉取 */
   const [commentKey, setCommentKey] = useState(0);
   const currentUser = getUserState().userInfo;
+  const commentRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const el = commentRef.current;
+    if (isComment && currentUser?.uid && el) {
+      el.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    }
+  }, [isComment, currentUser?.uid, commentRef.current]);
 
   useEffect(() => {
     const init = async () => {
@@ -279,37 +293,39 @@ export default function TopicDetail() {
                 </Button>
               )}
             </div>
-            {currentUser?.uid && (
-              <div className={styles["comment-box"]}>
-                <div className={styles["comment-input"]}>
-                  <div>
-                    <Avatar
-                      size={32}
-                      src={currentUser?.avatar || undefined}
-                      icon={<UserOutlined />}
-                      alt={currentUser?.nickname || ""}
-                    />
+            <div ref={commentRef}>
+              {currentUser?.uid && (
+                <div className={styles["comment-box"]}>
+                  <div className={styles["comment-input"]}>
+                    <div>
+                      <Avatar
+                        size={32}
+                        src={currentUser?.avatar || undefined}
+                        icon={<UserOutlined />}
+                        alt={currentUser?.nickname || ""}
+                      />
+                    </div>
+                    <div className={styles["comment-editor"]}>
+                      <TinyEditor
+                        value={comment}
+                        onChange={setComment}
+                        height={150}
+                        toolbar="bold italic underline"
+                        location="bottom"
+                        placeholder="说点什么..."
+                      />
+                    </div>
                   </div>
-                  <div className={styles["comment-editor"]}>
-                    <TinyEditor
-                      value={comment}
-                      onChange={setComment}
-                      height={150}
-                      toolbar="bold italic underline"
-                      location="bottom"
-                      placeholder="说点什么..."
-                    />
-                  </div>
+                  <Button
+                    type="primary"
+                    className={styles["reply-btn"]}
+                    onClick={handleCommentSubmit}
+                  >
+                    快速回复
+                  </Button>
                 </div>
-                <Button
-                  type="primary"
-                  className={styles["reply-btn"]}
-                  onClick={handleCommentSubmit}
-                >
-                  快速回复
-                </Button>
-              </div>
-            )}
+              )}
+            </div>
           </div>
           <Comment topicId={tid} refreshKey={commentKey} />
         </div>
