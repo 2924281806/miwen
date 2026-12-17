@@ -11,10 +11,10 @@ import {
 } from "@/app/lib/api";
 import { getUserState } from "@/app/store/userStore";
 import { CreatePostDto, HotTopicsImageOut } from "@/app/types/topic";
+import { useRouterPush } from "@/app/utils/routes";
 import { CaretUpFilled } from "@ant-design/icons";
 import { Carousel, message, Typography } from "antd";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import styles from "./page.module.scss";
 
@@ -29,7 +29,8 @@ const contentStyle: React.CSSProperties = {
 
 // 首页
 export default function Home() {
-  const router = useRouter();
+  const routePush = useRouterPush();
+
   // 展开全文状态
   const [expandMap, setExpandMap] = useState<Record<number, boolean>>({});
   const [postList, setPostList] = useState<CreatePostDto[]>([]);
@@ -214,7 +215,7 @@ export default function Home() {
 
   // 点击评论跳转到评论位置
   const handleComment = (id: number) => {
-    router.push(`/topics/${id}?type=comment`);
+    routePush(`/topics/${id}?type=comment`);
   };
 
   return (

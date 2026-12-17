@@ -104,6 +104,10 @@ export default function Follow() {
                         icon={item?.is_follow ? "" : <PlusOutlined />}
                         className={item?.is_follow ? styles.followBtn : ""}
                         onClick={() => {
+                          if (!userInfo?.uid) {
+                            routePush("/login");
+                            return;
+                          }
                           if (item?.is_follow) {
                             handleUnfollowUser(parseInt(item.uid));
                           } else {

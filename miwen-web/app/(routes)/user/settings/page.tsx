@@ -313,7 +313,7 @@ const ProfilePage = () => {
 
   return (
     <Layout className={styles.layout}>
-      <Sider className={styles.sider} width={220}>
+      <Sider className={styles.sider} width={280}>
         <div className={styles.siderContent}>
           <p className={styles.siderTitle}>账号设置</p>
           {menuItems.map((item) => (
