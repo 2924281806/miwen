@@ -7,10 +7,11 @@ import {
 } from "@/app/lib/api";
 import { useUserStore } from "@/app/store/userStore";
 import { ForumCategoryDto, ForumListDto } from "@/app/types/forum";
-import { message } from "antd";
+import { Input, message, Modal } from "antd";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import styles from "./group.module.scss";
+const { TextArea } = Input;
 
 /** 圈子无封面图时的默认 banner */
 const DEFAULT_BANNER =
@@ -22,6 +23,10 @@ export default function Group() {
   // null 表示「精选」：展示全部圈子
   const [activeCategory, setActiveCategory] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [reason, setReason] = useState("");
+  const [forum_id, setForum_id] = useState<number>(0);
+
   const userInfo = useUserStore((state) => state.userInfo);
 
   useEffect(() => {
@@ -55,16 +60,13 @@ export default function Group() {
       message.error("请先登录");
       return;
     }
+    setForum_id(item.forum_id);
     if (item.is_join === 0) {
-      const res = await joinForum({ forum_id: item.forum_id });
-      if (res?.code === 200) {
-        message.success(res?.msg || "加入成功");
-        setForumList((prev) =>
-          prev.map((i) => (i.forum_id === item.forum_id ? res.data : i)),
-        );
-      } else {
-        message.error(res?.msg || "加入失败");
+      if (item.join_type === "private") {
+        setIsModalOpen(true);
+        return;
       }
+      joinPrivate(item.forum_id);
     } else {
       const res = await leaveForum(item.forum_id);
       if (res?.code === 200) {
@@ -78,6 +80,70 @@ export default function Group() {
     }
   };
 
+  const joinPrivate = async (forum_id: number) => {
+    let params = {};
+    if (reason) {
+      params = { forum_id, reason };
+    } else {
+      params = { forum_id };
+    }
+    const res = await joinForum(params);
+    if (res?.code === 200) {
+      message.success(res?.msg || "加入成功");
+      setForumList((prev) =>
+        prev.map((i) => (i.forum_id === forum_id ? res.data : i)),
+      );
+    } else {
+      message.error(res?.msg || "加入失败");
+    }
+  };
+
+  const joinType = (item: ForumListDto) => {
+    if (item.is_join === 1) {
+      return "已加入";
+    }
+    if (item.join_type === "public") {
+      return "+ 加入";
+    }
+    return "申请加入";
+  };
+  const handleCancel = () => {
+    setIsModalOpen(false);
+    setReason("");
+  };
+
+  const handleJoin = async (reason: string) => {
+    if (!reason) {
+      message.error("请输入加圈理由");
+      return;
+    }
+    joinPrivate(forum_id);
+    setIsModalOpen(false);
+    setReason("");
+  };
+
+  const modalDialog = () => {
+    return (
+      <div>
+        <Modal
+          title="加入圈子"
+          closable={{ "aria-label": "Custom Close Button" }}
+          open={isModalOpen}
+          onOk={() => handleJoin(reason)}
+          onCancel={handleCancel}
+        >
+          <p>请输入加圈理由：</p>
+          <p>
+            <TextArea
+              value={reason}
+              onChange={(e) => setReason(e.target.value)}
+              rows={4}
+            />
+          </p>
+        </Modal>
+      </div>
+    );
+  };
   return (
     <div className="container">
       {/* 页头：圈子广场 + 分隔线 */}
@@ -163,8 +229,8 @@ export default function Group() {
                         {item.name}
                       </Link>
                       <p className={styles.cardSub}>
-                        {item.category_name} ·{" "}
-                        {item.join_type === "public" ? "公开" : "私有"}
+                        {item.category_name}
+                        {item.join_type === "public" ? "【公开】" : "【私有】"}
                       </p>
                     </div>
                     <button
@@ -172,7 +238,7 @@ export default function Group() {
                       className={`${styles.joinBtn} ${item.is_join ? styles.joined : ""}`}
                       onClick={() => toggleJoin(item)}
                     >
-                      {item.is_join === 0 ? "+ 加入" : "已加入"}
+                      {joinType(item)}
                     </button>
                   </div>
                   <p className={styles.cardDesc}>
@@ -184,6 +250,7 @@ export default function Group() {
           })}
         </div>
       )}
+      {modalDialog()}
     </div>
   );
 }

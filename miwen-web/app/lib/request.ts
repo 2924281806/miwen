@@ -1,6 +1,7 @@
 "use client";
 import { getUserState } from "@/app/store/userStore";
 import type { ApiResult } from "@/app/types/user";
+import { message } from "antd";
 import type { AxiosResponse } from "axios";
 import axios from "axios";
 import { useRouter } from "next/navigation";
@@ -86,8 +87,10 @@ request.interceptors.response.use(
         router.push("/");
       }
     }
+    message.error(response?.data?.msg);
     return Promise.reject(err);
   },
 );
 
 export { request };
+
