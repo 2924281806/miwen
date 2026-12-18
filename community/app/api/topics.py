@@ -321,10 +321,10 @@ def get_topic_list_detail(
             posts=crud_topic.count_topics_by_uid(db, topic.uid),
             fans=len(crud_user.get_followers_by_uid(db, author_user.uid)),   
         )
-    if current_user is not None:
-        out.author.is_follow = (
-            1 if crud_user.is_following(db, follower_uid=current_user.uid, following_uid=author_user.uid) else 0
-        )
+        if current_user is not None:
+            out.author.is_follow = (
+                1 if crud_user.is_following(db, follower_uid=current_user.uid, following_uid=author_user.uid) else 0
+            )
     return ApiResponse.ok(out)
 
 
